@@ -862,7 +862,7 @@ Access Spark monitoring details from the Fabric Monitoring Hub or Recent runs pa
 
 ---
 layout: default
-clicks: 6
+clicks: 5
 ---
 
 # The Detective's Field Guide
@@ -873,112 +873,33 @@ clicks: 6
 
 <div class="mt-8 text-center text-2xl font-semibold">
   <span v-if="$clicks === 0">A crime has been committed. Follow the evidence to find the culprit.</span>
-  <span v-else-if="$clicks < 6">Put each clue under a microscope.</span>
-  <span v-else>A case ends with a testable hypothesis.</span>
+  <span v-else-if="$clicks < 5">Put each clue under a microscope.</span>
+  <span v-else>Test the hypothesis and compare the evidence.</span>
 </div>
 
 <!--
 We have enough Spark vocabulary now. We need a route through the evidence. A crime has been committed -> Your Spark job execution was killed by you.
 
-I will use this field guide for every case in the rest of the session. The data and symptoms will change, but these six moves stay fixed.
+Assume we have established that the slowdown is in Spark execution and opened the relevant run in the live UI or History Server. The data and symptoms will change, but these five moves stay fixed.
 
-[click] Find the right run. Check the application, attempt, input volume, and timing before opening low-level metrics.
-
-[click] Choose the right lens. Use the live Spark UI while the application runs. Use History Server after it completes or fails.
-
-[click] Localize the costly stage. Sort by duration and find the stage that accounts for the wall-clock time.
+[click] Locate the costly work. Look for jobs and stages that explain the elapsed time; several stages may contribute or overlap.
 
 [click] Inspect the task shape. Look past averages. Check whether tasks finish together, form a long tail, spill, wait, or retry.
 
-[click] Correlate that stage with the SQL plan, executors, Fabric Diagnosis views, and logs. Each view should support or challenge the same explanation.
+[click] Connect the evidence to the SQL plan, executors, Fabric Diagnosis views, and logs. Each view should support or challenge the same explanation.
 
-[click] Test one hypothesis. Change one thing, rerun, and compare the same evidence.
+[click] Form a hypothesis that explains the evidence before choosing a fix.
+
+[click] Test it: change one thing, rerun, and compare the same evidence.
 -->
 
 ---
 zoom: 0.85
 ---
 
-# Start with the right case
+# Locate the costly work
 
-<DetectiveFieldGuide :active="2" compact />
-
-<div class="grid grid-cols-2 gap-8 mt-2">
-  <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-    <div class="text-sm font-bold tracking-widest text-blue-700">1 · FIND</div>
-    <h2 class="mt-2">Which run changed?</h2>
-    <div class="mt-5 grid grid-cols-3 gap-3 text-center">
-      <div class="source-card"><b>Monitor hub</b><small>across items</small></div>
-      <div class="source-card"><b>Recent runs</b><small>from the workload</small></div>
-      <div class="source-card"><b>App details</b><small>one application</small></div>
-    </div>
-    <div class="mt-5 text-lg text-slate-600">Compare duration, input volume, status, and timing before drilling down.</div>
-  </div>
-
-  <div class="rounded-2xl border border-blue-200 bg-blue-50 p-6">
-    <div class="text-sm font-bold tracking-widest text-blue-700">2 · CHOOSE</div>
-    <h2 class="mt-2">Which lens has the evidence?</h2>
-    <div class="mt-4 space-y-3">
-      <div class="lens-row"><span class="status live">RUNNING</span><b>Live Spark UI</b></div>
-      <div class="lens-row"><span class="status history">DONE / FAILED</span><b>Spark History Server</b></div>
-      <div class="lens-row"><span class="status context">CONTEXT</span><b>Application details & logs</b></div>
-    </div>
-  </div>
-</div>
-
-<!--
-Start with the question from the opening: yesterday took 12 minutes and today took 55. Before we diagnose Spark, we need both application records. Confirm that they ran the same notebook or job definition and identify the relevant attempt. Compare input volume, start time, status, and capacity context.
-
-Use Monitor hub when you need to search across workspace activity. Use Recent runs when you begin from a notebook, Spark Job Definition, or pipeline. Open the application details page once you have the application.
-
-Then choose the evidence source. A running application gives us the live Spark UI. A completed or failed application gives us the History Server. The application details page remains useful for resources, logs, and operational context.
--->
-
-<style>
-.source-card {
-  display: flex;
-  min-height: 7rem;
-  flex-direction: column;
-  justify-content: center;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.8rem;
-  background: white;
-  padding: 0.7rem;
-}
-.source-card small {
-  display: block;
-  margin-top: 0.45rem;
-  color: #64748b;
-  line-height: 1.2;
-}
-.lens-row {
-  display: grid;
-  grid-template-columns: 8.5rem 1fr;
-  align-items: center;
-  gap: 1rem;
-  border-radius: 0.75rem;
-  background: white;
-  padding: 0.8rem;
-}
-.status {
-  border-radius: 999px;
-  padding: 0.3rem 0.55rem;
-  text-align: center;
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-.status.live { background: #dcfce7; color: #166534; }
-.status.history { background: #ede9fe; color: #5b21b6; }
-.status.context { background: #e2e8f0; color: #334155; }
-</style>
-
----
-zoom: 0.85
----
-
-# Localize the cost
-
-<DetectiveFieldGuide :active="3" compact />
+<DetectiveFieldGuide :active="1" compact />
 
 <div class="grid grid-cols-[1.6fr_0.8fr] gap-8 mt-2">
   <div class="stage-table">
@@ -989,8 +910,8 @@ zoom: 0.85
   </div>
 
   <div class="rounded-2xl bg-violet-50 border border-violet-200 p-6">
-    <div class="text-sm font-bold tracking-widest text-violet-700">3 · LOCALIZE</div>
-    <div class="mt-5 text-2xl font-semibold leading-snug">Is the whole application slow or does one stage explain it?</div>
+    <div class="text-sm font-bold tracking-widest text-violet-700">1 · LOCATE</div>
+    <div class="mt-5 text-2xl font-semibold leading-snug">Which jobs or stages account for the elapsed time?</div>
     <ul class="mt-5 text-lg leading-relaxed">
       <li>Sort by duration</li>
       <li>Notice retries or failures</li>
@@ -1030,7 +951,7 @@ zoom: 0.85
 
 
 <!--
-Stage 8 took 36 minutes and 42 seconds. The other visible stages took about one or two minutes. Stage 8 accounts for most of this application's runtime, so it becomes our investigation boundary.
+Stage 8 took 36 minutes and 42 seconds. The other visible stages took about one or two minutes. Stage 8 is a useful investigation boundary. In other runs, several jobs or stages may contribute; stage durations can overlap, so do not simply add them to explain elapsed time.
 
 The row gives us early clues. It processed 86 GB of shuffle and spilled 41 GB. Those numbers deserve attention (this is sus), but they do not prove a cause. A large shuffle can be expected. As with a real criminal case we need multiple pieces of evidence to prove someone is guilty. Spill can hurt without explaining the full delay. We need the task detail next.
 
@@ -1041,7 +962,7 @@ The row gives us early clues. It processed 86 GB of shuffle and spilled 41 GB. T
 
 # Read the shape of the tasks
 
-<DetectiveFieldGuide :active="4" compact />
+<DetectiveFieldGuide :active="2" compact />
 
 <div class="grid grid-cols-3 gap-5 mt-2">
   <div class="task-pattern healthy">
@@ -1142,9 +1063,9 @@ Use medians, percentiles, and the task table where available. An average blends 
 zoom: 0.85
 ---
 
-# Corroborate before you accuse
+# Connect the clues
 
-<DetectiveFieldGuide :active="5" compact />
+<DetectiveFieldGuide :active="3" compact />
 
 <div class="corroboration mt-3">
   <div class="evidence-card plan">
@@ -1219,11 +1140,12 @@ Transition: once the clues agree, phrase a claim that a rerun can disprove.
 
 ---
 zoom: 0.85
+clicks: 1
 ---
 
-# End with one testable hypothesis
+# Form a hypothesis, then test it
 
-<DetectiveFieldGuide :active="6" compact />
+<DetectiveFieldGuide :active="$clicks + 4" compact />
 
 <div class="hypothesis-chain mt-4">
   <div class="hypothesis-box evidence">
@@ -1237,8 +1159,8 @@ zoom: 0.85
     <b>The larger shuffle crossed a memory threshold</b>
     <span>It has written to disk</span>
   </div>
-  <div class="chain-arrow">→</div>
-  <div class="hypothesis-box test">
+  <div class="chain-arrow" v-click="1">→</div>
+  <div class="hypothesis-box test" v-click="1">
     <div class="box-label">ONE TEST</div>
     <b>Reduce shuffle volume</b>
     <span>Rerun and compare the same stage metrics</span>
@@ -1246,6 +1168,10 @@ zoom: 0.85
 </div>
 
 <div class="mt-8 text-center text-3xl font-bold">Evidence → hypothesis → test → compare</div>
+
+<!--
+First state a hypothesis that explains the evidence. Then choose one targeted change, rerun under comparable conditions, and compare the same stage metrics. A result that does not improve the evidence challenges the hypothesis.
+-->
 
 <style>
 .hypothesis-chain {
@@ -1345,16 +1271,16 @@ We may have deliberately set the number of shuffle partitions to 8.
 -->
 
 ---
-clicks: 3
+clicks: 4
 zoom: 0.85
 ---
 
 # Case 0: the growing shuffle
 
-<DetectiveFieldGuide :active="$clicks + 3" compact />
+<DetectiveFieldGuide :active="$clicks + 1" compact />
 
 <div v-if="$clicks === 0" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-violet-700">3 · LOCALIZE THE COST</div>
+  <div class="text-sm font-bold tracking-widest text-violet-700">1 · LOCATE THE COST</div>
   <div class="grid grid-cols-[1.7fr_0.8fr] gap-6 mt-2">
     <div class="case0-stage-list">
       <div class="case0-stage-row header"><span>Stage</span><span>Wall time</span><span>Tasks</span><span>Shuffle</span><span>Disk spill</span></div>
@@ -1372,7 +1298,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 1" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-rose-700">4 · INSPECT THE TASK SHAPE</div>
+  <div class="text-sm font-bold tracking-widest text-rose-700">2 · INSPECT THE TASK SHAPE</div>
   <div class="grid grid-cols-[1.6fr_0.75fr] gap-6 mt-2">
     <div class="case0-task-chart">
       <div class="case0-task-head"><span>Task</span><span>Duration</span><span>Shuffle read</span><span>Disk spill</span></div>
@@ -1395,7 +1321,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 2" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-amber-700">5 · CORRELATE THE CLUES</div>
+  <div class="text-sm font-bold tracking-widest text-amber-700">3 · CONNECT THE CLUES</div>
   <div class="case0-plan mt-3">
     <div><b>Scan</b><small>259.3M rows</small></div><i>→</i>
     <div><b>HashAggregate</b><small>partial deduplication</small></div><i>→</i>
@@ -1411,13 +1337,13 @@ zoom: 0.85
 </div>
 
 <div v-else class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-emerald-700">6 · TEST ONE HYPOTHESIS</div>
+  <div class="text-sm font-bold tracking-widest text-emerald-700">{{ $clicks === 3 ? "4 · HYPOTHESIZE" : "5 · TEST" }}</div>
   <div class="case0-hypothesis mt-3">
     <div class="evidence"><span>EVIDENCE</span><b>259M rows ÷ 8 reducers</b><small>≈ 1 GB shuffle input and ≈ 0.9 GB disk spill per task</small></div>
     <i>→</i>
     <div class="hypothesis"><span>HYPOTHESIS</span><b>The shuffle is under-partitioned</b><small>Each aggregation task crosses its memory threshold.</small></div>
-    <i>→</i>
-    <div class="test"><span>LESS IS NOT ALWAYS MORE</span><b>8 → at least 256 partitions</b><small>Eight cores process the smaller tasks in waves. Same input, smaller per-task state.</small></div>
+    <i v-show="$clicks >= 4">→</i>
+    <div class="test" v-show="$clicks >= 4"><span>LESS IS NOT ALWAYS MORE</span><b>8 → at least 256 partitions</b><small>Eight cores process the smaller tasks in waves. Same input, smaller per-task state.</small></div>
   </div>
 </div>
 
@@ -1525,14 +1451,14 @@ zoom: 0.85
 
 <!--
 
-3 · LOCALIZE
+1 · LOCATE
 Open Spark History Server → Stages. In Completed Stages, sort by Duration.
 Stage 13 lasts 109.7 seconds and has only 8 tasks. Its row shows 7.93 GB shuffle read and 7.33 GB disk spill. Stage 11 lasts 72.9 seconds and writes the same 7.93 GB shuffle. Together these stages consume 182.6 seconds of the 217.2-second application runtime.
 
 Open Stage 13 because it is the longest stage and the spill appears there.
 
 [click]
-4 · INSPECT
+2 · INSPECT
 
 - upstream tasks divide their output into eight shuffle partitions, one reducer task for each partition
 - aggregation, sort, or join: Spark keeps intermediate state in the executor’s execution memory. If that state no longer fits, Spark writes part of it to temporary files on the executor’s local disk
@@ -1552,7 +1478,7 @@ This deduplication has many distinct keys, so the reducer must retain a large am
  A small amount can be normal. A large amount usually indicates that tasks are processing too much data or have too little execution memory.
 
 [click]
-5 · CORRELATE
+3 · CONNECT
 - hashpartitioning on pickup and drop-off location with 8 partition
 
 Open Spark History Server → SQL and select the write execution. In the final physical plan, follow the scan through HashAggregate to Exchange. The Exchange details show hashpartitioning on pickup and drop-off location with 8 partitions. The shuffle stage carries 259.3 million rows and an estimated 25.1 GiB.
@@ -1560,7 +1486,7 @@ Return to Stage 13 to connect that Exchange to 8 reducer tasks, 44.44 GB memory 
 In Executors, executor 1 has 8 cores. All eight reducer tasks can run at once. 
 
 [click]
-6 · TEST
+4 · HYPOTHESIZE / 5 · TEST
 - too much aggregation state and spills to disk
 - all eight large tasks run together, and each competes for execution memory while holding about one eighth of the shuffle
 - **Less is not always more**: Increasing the partition count will create smaller tasks that run in waves. partitions determine how much data and aggregation state each task owns. It trades extra task-scheduling overhead for a much smaller peak memory requirement per task.
@@ -1614,16 +1540,16 @@ Run the fixed application with the same full-history input and business logic, c
 </div>
 
 ---
-clicks: 3
+clicks: 4
 zoom: 0.85
 ---
 
 # Case 1: the standard-rate hot key
 
-<DetectiveFieldGuide :active="$clicks + 3" compact />
+<DetectiveFieldGuide :active="$clicks + 1" compact />
 
 <div v-if="$clicks === 0" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-violet-700">3 · LOCALIZE THE COST</div>
+  <div class="text-sm font-bold tracking-widest text-violet-700">1 · LOCATE THE COST</div>
   <div class="grid grid-cols-[1.7fr_0.8fr] gap-6 mt-2">
     <div class="case1-stage-list">
       <div class="case1-stage-row header"><span>Evidence</span><span>Wall time</span><span>Tasks</span><span>Shuffle</span></div>
@@ -1641,7 +1567,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 1" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-rose-700">4 · INSPECT THE TASK SHAPE</div>
+  <div class="text-sm font-bold tracking-widest text-rose-700">2 · INSPECT THE TASK SHAPE</div>
   <div class="grid grid-cols-[1.6fr_0.75fr] gap-6 mt-2">
     <div class="case1-task-chart">
       <div class="case1-task-head"><span>Partition</span><span>Duration</span><span>Shuffle read</span><span>Rows read</span></div>
@@ -1660,7 +1586,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 2" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-amber-700">5 · CORRELATE THE CLUES</div>
+  <div class="text-sm font-bold tracking-widest text-amber-700">3 · CONNECT THE CLUES</div>
   <div class="case1-plan mt-3">
     <div><b>Scan</b><small>119.14M rows</small></div><i>→</i>
     <div class="exchange"><b>Exchange</b><small>hash(fare_rule, 256)</small></div><i>→</i>
@@ -1675,13 +1601,13 @@ zoom: 0.85
 </div>
 
 <div v-else class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-emerald-700">6 · TEST ONE HYPOTHESIS</div>
+  <div class="text-sm font-bold tracking-widest text-emerald-700">{{ $clicks === 3 ? "4 · HYPOTHESIZE" : "5 · TEST" }}</div>
   <div class="case1-hypothesis mt-3">
     <div class="evidence"><span>EVIDENCE</span><b>105.72M of 119.14M rows</b><small>88.7% of join rows land in partition 75.</small></div>
     <i>→</i>
     <div class="hypothesis"><span>HYPOTHESIS</span><b><code>STANDARD</code> is the hot key</b><small>Hashing <code>fare_rule</code> alone sends it to one reducer.</small></div>
-    <i>→</i>
-    <div class="test"><span>ONE CHANGE</span><b>Add 8,192 deterministic salts</b><small>Replicate the 8-row rule table across salts; keep 256 shuffle partitions.</small></div>
+    <i v-show="$clicks >= 4">→</i>
+    <div class="test" v-show="$clicks >= 4"><span>ONE CHANGE</span><b>Add 8,192 deterministic salts</b><small>Replicate the 8-row rule table across salts; keep 256 shuffle partitions.</small></div>
   </div>
 </div>
 
@@ -1791,12 +1717,12 @@ zoom: 0.85
 </style>
 
 <!--
-3 · LOCALIZE
+1 · LOCATE
 The event log records a 186.1-second write execution and a final physical plan ending in WriteFiles.
 Open Stages and sort Completed Stages by Duration. Stage 8 is the parquet join-and-write stage: 256 tasks, 142.3 seconds, and 3.63 GiB of shuffle read. It consumes about 76% of the SQL execution. Stage 4 scans 119,136,044 fact rows and writes the same 3.63 GiB shuffle in 41.8 seconds, so the scan completes; the final stage explains the long tail.
 
 [click]
-4 · INSPECT
+2 · INSPECT
 
 - Only eight of the 256 tasks have nonzero shuffle read because the join key has only eight rule value
 - decisive clue is that one partition owns 88.7% of all shuffle records
@@ -1810,7 +1736,7 @@ Open Stage 8. First look at the event timeline: Task 89, for partition 75, start
 In Summary Metrics for Completed Tasks, compare maximum, mean, and median duration. Then use the Tasks table and sort by Duration and Shuffle Read Size. Partition 75 lasts 142.23 seconds, reads 3.24 GiB and 105,720,908 records, and writes 105,720,907 output rows. The median task lasts 0.116 seconds, making the maximum 1,226 times the median.
 
 [click]
-5 · CORRELATE
+3 · CONNECT
 -  119.14 million rows on the fact-side ShuffleQueryStage and only eight rows on the rule side.
 - sort merge join: datasets are shuffled across the cluster so rows with matching join keys end up on the same executor.
 - broadcast: shuffling both datasets across the cluster, the smaller table is copied, or “broadcasted,” to every worker node. Each executor then performs the join locally with its partition of the larger dataset.
@@ -1821,7 +1747,7 @@ Now open Diagnosis for job 5. Data Skew flags Stage 8 with 3,319.71 MB maximum t
 Return to Stage 8 and check spill and shuffle fetch wait. Both total zero. The hot task spends 125.4 seconds of CPU time during its 142.2-second duration. In Executors, the application has one eight-core executor; after the short tasks finish, one core remains occupied by the hot partition while the other slots have no comparable work. This rules out disk spill and network wait and supports data skew at the join.
 
 [click]
-6 · TEST
+4 · HYPOTHESIZE / 5 · TEST
 State one hypothesis: the STANDARD fare rule is shared by most Yellow Taxi rows. Hashing fare_rule alone sends all STANDARD records to one of the 256 reducer partitions, producing the 105.72-million-row task.
 
 Explain the solution in plain language: a **salt** is an extra deterministic bucket number added to the join key. Give each trip a salt from 0 to 8,191, then copy the eight-row rule table once for every salt and join on `(fare_rule, salt)`. The STANDARD trips are now spread across many `(STANDARD, salt)` partitions instead of one hot `STANDARD` partition. This is not password encryption; it is a partitioning trick to break up a hot key.
@@ -1887,16 +1813,16 @@ The rehearsal reported the bad workload still running after roughly an hour; tha
 -->
 
 ---
-clicks: 3
+clicks: 4
 zoom: 0.85
 ---
 
 # Case 2: the executor keeps disappearing
 
-<DetectiveFieldGuide :active="$clicks + 3" compact />
+<DetectiveFieldGuide :active="$clicks + 1" compact />
 
 <div v-if="$clicks === 0" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-violet-700">3 · LOCALIZE THE COST · BAD APPLICATION ATTEMPT 2</div>
+  <div class="text-sm font-bold tracking-widest text-violet-700">1 · LOCATE THE COST · BAD APPLICATION ATTEMPT 2</div>
   <div class="grid grid-cols-[1.7fr_0.8fr] gap-6 mt-2">
     <div class="case2-stage-list">
       <div class="case2-stage-row header"><span>Stage / work</span><span>Duration</span><span>Tasks</span><span>Evidence</span></div>
@@ -1914,7 +1840,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 1" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-rose-700">4 · INSPECT THE TASK SHAPE · BAD APPLICATION ATTEMPT 2</div>
+  <div class="text-sm font-bold tracking-widest text-rose-700">2 · INSPECT THE TASK SHAPE · BAD APPLICATION ATTEMPT 2</div>
   <div class="grid grid-cols-[1.6fr_0.75fr] gap-6 mt-2">
     <div class="case2-task-chart">
       <div class="case2-task-head"><span>Stage 11</span><span>Task attempt</span><span>Time running</span><span>Outcome</span></div>
@@ -1933,7 +1859,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 2" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-amber-700">5 · CORRELATE THE CLUES</div>
+  <div class="text-sm font-bold tracking-widest text-amber-700">3 · CONNECT THE CLUES</div>
   <pre class="mt-3 rounded-xl bg-slate-900 p-4 text-base text-white"><code>ExecutorLostFailure · Exit status: 137
 Container killed on request. Killed by external signal.</code></pre>
   <div class="grid grid-cols-3 gap-4 mt-4">
@@ -1945,13 +1871,13 @@ Container killed on request. Killed by external signal.</code></pre>
 </div>
 
 <div v-else class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-emerald-700">6 · TEST ONE HYPOTHESIS</div>
+  <div class="text-sm font-bold tracking-widest text-emerald-700">{{ $clicks === 3 ? "4 · HYPOTHESIZE" : "5 · TEST" }}</div>
   <div class="case2-hypothesis mt-3">
     <div class="evidence"><span>EVIDENCE</span><b>The Python stage repeatedly loses executors</b><small>The upstream scan and shuffle complete.</small></div>
     <i>→</i>
     <div class="hypothesis"><span>HYPOTHESIS</span><b>Unbounded Python state exhausts memory</b><small>Millions of dictionaries per worker; no automatic list spill.</small></div>
-    <i>→</i>
-    <div class="test"><span>CODE CHANGE</span><b>Stream instead of buffer</b><small>Keep eight partitions and the same input. Retain only a row and column counters.</small></div>
+    <i v-show="$clicks >= 4">→</i>
+    <div class="test" v-show="$clicks >= 4"><span>CODE CHANGE</span><b>Stream instead of buffer</b><small>Keep eight partitions and the same input. Retain only a row and column counters.</small></div>
   </div>
 </div>
 
@@ -2038,7 +1964,7 @@ Container killed on request. Killed by external signal.</code></pre>
 </style>
 
 <!--
-3 · LOCALIZE
+1 · LOCATE
 
 - Stage 11 is the unfinished Python profiling stage with eight partitions.
 - Open Stage 11 even though its call site is save at NativeMethodAccessorImpl.java:0. Its DAG/RDD details contain ShuffledRowRDD → PythonRDD → applySchemaToPythonRDD → partial aggregation. This is where the arbitrary Python code runs, 
@@ -2049,7 +1975,7 @@ In Spark History Server → Jobs → job 5, open the DAG. Then Stages → Stage 
 Open Stage 11 even though its call site is save at NativeMethodAccessorImpl.java:0. Its DAG/RDD details contain ShuffledRowRDD → PythonRDD → applySchemaToPythonRDD → partial aggregation. This is where the arbitrary Python code runs, not just the final Delta write.
 
 [click]
-4 · INSPECT
+2 · INSPECT
 
 Stage 11 → Tasks: show failed tasks, then compare Index/partition, Attempt, Executor ID, Launch Time, Duration, and Errors. Expand ExecutorLostFailure. 
 
@@ -2061,7 +1987,7 @@ The bad event log ends after executor 3 registers. The third batch of task start
 
 
 [click]
-5 · CORRELATE — EXECUTORS, ENVIRONMENT, LOGS
+3 · CONNECT — EXECUTORS, ENVIRONMENT, LOGS
 
 Stage 11 is where the Python profiler runs, but the SQL plan cannot show the list allocation inside profile_partition.
 
@@ -2093,7 +2019,7 @@ Open Executors and include dead/removed executors. Inspect executors 1 and 2 and
 Interpret carefully: exit 137 is SIGKILL, not by itself proof of OOM. Fabric's advice calls it memory-related, but the raw messages also say bad node and all bad-run losses occur on the same host. There is no measured Python RSS or explicit used-X/exceeded-Y memory diagnostic. 
 
 [click]
-6 · TEST
+4 · HYPOTHESIZE / 5 · TEST
 - This is a more difficult case because you cannot find the evidence directly in the Spark UI
 - Profiling using plain Python and list comprehension. executor-side Python, NOT a driver collect() or toPandas()
 - A Python list is just an in-memory object. Spark does not inspect it and decide which elements to write to disk. The Python worker owns it, outside Spark’s managed aggregation/sort/join memory structures
@@ -2144,16 +2070,16 @@ The counters and report schema stay the same. The profiler's retained state chan
 </div>
 
 ---
-clicks: 3
+clicks: 4
 zoom: 0.85
 ---
 
 # Case 3: the single-file bottleneck
 
-<DetectiveFieldGuide :active="$clicks + 3" compact />
+<DetectiveFieldGuide :active="$clicks + 1" compact />
 
 <div v-if="$clicks === 0" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-violet-700">3 · LOCALIZE THE COST</div>
+  <div class="text-sm font-bold tracking-widest text-violet-700">1 · LOCATE THE COST</div>
   <div class="grid grid-cols-[1.7fr_0.8fr] gap-6 mt-2">
     <div class="case2-stage-list">
       <div class="case2-stage-row header"><span>Evidence</span><span>Wall time</span><span>Tasks</span><span>Shuffle</span></div>
@@ -2171,7 +2097,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 1" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-rose-700">4 · INSPECT THE TASK SHAPE</div>
+  <div class="text-sm font-bold tracking-widest text-rose-700">2 · INSPECT THE TASK SHAPE</div>
   <div class="grid grid-cols-[1.6fr_0.75fr] gap-6 mt-2">
     <div class="case2-task-chart">
       <div class="case2-task-head"><span>Stage 4 evidence</span><span>Count</span><span>Time</span><span>Data</span></div>
@@ -2190,7 +2116,7 @@ zoom: 0.85
 </div>
 
 <div v-else-if="$clicks === 2" class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-amber-700">5 · CORRELATE THE CLUES</div>
+  <div class="text-sm font-bold tracking-widest text-amber-700">3 · CONNECT THE CLUES</div>
   <div class="case0-plan mt-3">
     <div><b>Scan parquet</b><small>24 partitions · 29 files</small></div><i>→</i>
     <div><b>Project</b><small>format timestamps and select 10 columns</small></div><i>→</i>
@@ -2206,13 +2132,13 @@ zoom: 0.85
 </div>
 
 <div v-else class="mt-3">
-  <div class="text-sm font-bold tracking-widest text-emerald-700">6 · TEST ONE HYPOTHESIS</div>
+  <div class="text-sm font-bold tracking-widest text-emerald-700">{{ $clicks === 3 ? "4 · HYPOTHESIZE" : "5 · TEST" }}</div>
   <div class="case2-hypothesis mt-3">
     <div class="evidence"><span>EVIDENCE</span><b>79.48M rows through 1 task</b><small>537.949 seconds while seven task slots remain unused</small></div>
     <i>→</i>
     <div class="hypothesis"><span>HYPOTHESIS</span><b>The one-file contract serializes the write</b><small>One task formats every row and produces one gzip stream.</small></div>
-    <i>→</i>
-    <div class="test"><span>ONE CHANGE</span><b><code>coalesce(1)</code> → at least 64 partitions</b><small>Keep the rows and gzip CSV format; write a folder of part files.</small></div>
+    <i v-show="$clicks >= 4">→</i>
+    <div class="test" v-show="$clicks >= 4"><span>ONE CHANGE</span><b><code>coalesce(1)</code> → at least 64 partitions</b><small>Keep the rows and gzip CSV format; write a folder of part files.</small></div>
   </div>
 </div>
 
@@ -2315,13 +2241,13 @@ zoom: 0.85
 </style>
 
 <!--
-3 · LOCALIZE
+1 · LOCATE
 It lasts 539.045 seconds. The complete application lasts 572.605 seconds; the remaining time includes startup and short Delta metadata work.
 
 Open Stages and sort by Duration. Stage 4, named for the CSV call site, lasts 538.062 seconds and contains one task. It accounts for 99.8% of the main SQL execution. The longest metadata stage lasts 5.402 seconds. Open Stage 4 because the single output stage explains the runtime without adding durations from stages that ran for metadata.
 
 [click]
-4 · INSPECT
+2 · INSPECT
 - Stage 4 can therefore occupy only one of eight task slots. The event log proves poor Spark task parallelism;
 - This is not a skewed distribution (like case 1) because there is no distribution: one task owns the whole write.
 
@@ -2333,7 +2259,7 @@ The task spends 537.760 seconds in executor run time and 508.366 seconds on exec
 
 
 [click]
-5 · CORRELATE
+3 · CONNECT
 - Coalesce has the argument 1 and sits immediately before WriteFiles.
 
 
@@ -2342,7 +2268,7 @@ There is no Exchange in this plan. The scan metrics report 24 source partitions 
 Correlate the plan with the executor and output events. Executor 1 has eight cores, but the stage offers one task. Write metrics report one file, 79,479,946 rows, and 1,271,759,612 bytes. Job commit takes only 328 milliseconds, so commit overhead does not explain the nine-minute stage. The serial data path does.
 
 [click]
-6 · TEST
+4 · HYPOTHESIZE / 5 · TEST
 
 State one hypothesis: coalesce(1) enforces a one-partition, one-file contract, so Spark cannot spread CSV formatting and gzip compression across the eight available task slots.
 It replaces coalesce(1) with repartition(OUTPUT_PARTITIONS), where OUTPUT_PARTITIONS is at least 64. The rows, columns, CSV format, and gzip compression stay the same. The contract changes from one file to a folder of gzip part files. 

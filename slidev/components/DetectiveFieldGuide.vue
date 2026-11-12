@@ -8,12 +8,11 @@ const props = withDefaults(defineProps<{
 })
 
 const steps = [
-  { verb: 'Find', detail: 'the right run' },
-  { verb: 'Choose', detail: 'live or history' },
-  { verb: 'Localize', detail: 'the costly stage' },
+  { verb: 'Locate', detail: 'the costly work' },
   { verb: 'Inspect', detail: 'the task shape' },
-  { verb: 'Correlate', detail: 'plan · executors · logs' },
-  { verb: 'Test', detail: 'one hypothesis' },
+  { verb: 'Connect', detail: 'plan · executors · logs' },
+  { verb: 'Hypothesize', detail: 'explain the evidence' },
+  { verb: 'Test', detail: 'change · compare' },
 ]
 
 function state(index: number) {
@@ -42,7 +41,7 @@ function state(index: number) {
 <style scoped>
 .field-guide {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1.15rem;
   margin: 2.25rem 0 1.25rem;
 }
